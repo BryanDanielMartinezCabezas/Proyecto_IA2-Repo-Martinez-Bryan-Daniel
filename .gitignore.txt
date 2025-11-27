@@ -1,0 +1,26 @@
+# --- Python y Archivos Compilados ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Entornos Virtuales ---
+venv/
+env/
+.venv/
+
+# --- Variables de Entorno y Secretos ---
+.env
+**/.env
+
+# --- Base de datos local ---
+*.sqlite3
+*.db
+
+# --- Archivos de Sistema e IDEs ---
+.DS_Store
+.vscode/
+.idea/
+
+
+Sistema_web/uploads/*
+!Sistema_web/uploads/.gitkeep

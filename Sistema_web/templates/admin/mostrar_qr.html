@@ -1,0 +1,19 @@
+{% extends "admin/layout.html" %} 
+
+{% block title %}QR de Acceso Temporal{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>🔑 QR de Acceso Temporal</h1>
+        <button onclick="window.print()">Imprimir</button>
+    </div>
+
+    <div style="text-align: center; padding: 20px; background: #fff; max-width: 500px; margin: 20px auto; border-radius: 8px;">
+        <p>Este QR es válido por <strong>{{ duracion_horas }} horas</strong>.</p>
+        <p>Escanéalo para acceder a la Zona de Corrección.</p>
+        
+        <img src="{{ qr_data_uri }}" alt="QR Code" style="width: 100%; max-width: 400px; margin-top: 15px;">
+        
+        <p style="margin-top: 20px; font-size: 0.9em; color: #555;">URL de Acceso: <br><code>{{ url_acceso }}</code></p>
+    </div>
+{% endblock %}

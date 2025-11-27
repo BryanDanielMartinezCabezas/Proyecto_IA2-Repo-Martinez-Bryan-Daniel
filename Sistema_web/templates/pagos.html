@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+
+{% block title %}Zona de Pagos - Parqueaton{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>💵 Zona de Pagos</h1>
+        <button id="btn-actualizar">Actualizar</button>
+    </div>
+    
+    <div id="alerta-general"></div>
+    <div id="pagos-container">
+    </div>
+    <p id="estado">Haz clic en "Actualizar" para ver los vehículos listos para pagar.</p>
+{% endblock %}
+
+
+{% block scripts %}
+    <script>
+
+        
+        let container;
+        let estado;
+        let alertaGeneral;
+        let btnActualizar;
+        
+        async function simularPago(idVehiculo, placa) {
+          
+            const costoFinal = calcularTarifaDemo(document.getElementById(`btn-pago-${idVehiculo}`).dataset.horaEntrada);
+            
+            const confirmacion = confirm(`Simular PAGO para:\n\nPlaca: ${placa}\nID: ${idVehiculo}\nCosto: ${costoFinal} Bs.\n\n¿Proceder con la salida?`);
+            if (!confirmacion) return;
+            
+            try {
+                const response = await fetch('/api/simular-pago', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_vehiculo: idVehiculo })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    mostrarAlerta(`💸 ¡Pago Exitoso! Auto ${idVehiculo} ha salido.`, "exito");
+                    await cargarDatos(); 
+                } else {
+                    mostrarAlerta(`Error en pago: ${data.error}`, "error");
+                }
+            } catch (error) {
+                mostrarAlerta(`Error de conexión: ${error.message}`, "error");
+            }
+        }
+
+        // --- Función de Alerta ---
+        function mostrarAlerta(mensaje, tipo = "exito") {
+            if (!alertaGeneral) return;
+            alertaGeneral.textContent = mensaje;
+            alertaGeneral.style.color = (tipo === "error") ? "red" : "green";
+            setTimeout(() => { alertaGeneral.textContent = ''; }, 4000);
+        }
+
+        
+        // FUNCIÓN DE CÁLCULO DE TARIFA 
+        
+        function calcularTarifaDemo(horaEntradaISO) {
+            const horaEntrada = new Date(horaEntradaISO);
+            const ahora = new Date();
+            
+            const diffMs = ahora - horaEntrada;
+            const totalSegundos = Math.max(1, Math.floor(diffMs / 1000));
+            
+            // Lógica de 1 Bs cada 5 seg
+            const bloquesDe5Segundos = Math.ceil(totalSegundos / 5);
+            const costoTotal = bloquesDe5Segundos * 1.00; 
+            
+            return costoTotal.toFixed(2); 
+        }
+        // ==================================
+
+
+        // --- Función de Cargar Datos ---
+        async function cargarDatos() {
+            if (estado) estado.textContent = "Actualizando...";
+            if (btnActualizar) btnActualizar.disabled = true;
+            
+         
+            try {
+                const response = await fetch('/api/vehiculos-para-pagar');
+                if (!response.ok) throw new Error('Error de red');
+                
+                const tareas = await response.json(); 
+
+                if (!container) return; 
+
+                if (tareas.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#777; font-size: 18px;">No hay vehículos listos para pagar.</p>';
+                } else {
+                    container.innerHTML = ''; 
+                    
+                    for (const task of tareas) {
+                        const card = document.createElement('div');
+                        card.className = 'foto-card';
+                        
+                        const placa = task.placa_texto;
+                        const estadoColor = '#ffc107'; // Amarillo
+                        const estadoTexto = `💵 LISTO PARA PAGAR (${placa})`;
+                        
+                        
+                        const costoActual = calcularTarifaDemo(task.hora_entrada);
+                        
+                        const formHtml = `
+                            <div class="asignar-form">
+                                <label>Placa: ${placa}</label>
+                                <p>Costo (1 Bs. c/5 seg):</p>
+                                <button id="btn-pago-${task.id}"
+                                        onclick="simularPago('${task.id}', '${placa}')" 
+                                        style="background-color: #ffc107; color: #333; font-size: 1.2em;"
+                                        data-hora-entrada="${task.hora_entrada}"> 💸 Pagar <span style="font-weight: bold;">${costoActual} Bs.</span>
+                                </button>
+                            </div>
+                        `;
+                        
+                        card.innerHTML = `
+                            <div class="foto-img">
+                                <img src="/uploads/${task.foto}" alt="Foto ${task.foto}">
+                            </div>
+                            <div class="foto-info"> 
+                                <h2>ID ASOCIADO: ${task.id}</h2>
+                                <p>Foto: ${task.foto}</p>
+                                <p>Hora Entrada: ${new Date(task.hora_entrada).toLocaleString()}</p>
+                                
+                                <p style="font-weight: bold; color: ${estadoColor}; font-size: 1.1em;">
+                                    Estado: ${estadoTexto}
+                                </p>
+                                
+                                ${formHtml}
+                            </div>
+                        `;
+                        container.appendChild(card);
+                        
+                     
+                    }
+                }
+                
+                if (estado) estado.textContent = `Vehículos para pagar: ${tareas.length} | Última act: ${new Date().toLocaleTimeString()}`;
+
+            } catch (error) {
+                console.error("Error cargando tareas de pago:", error);
+                if (estado) estado.textContent = "Error al procesar los pagos.";
+            } finally {
+                if (btnActualizar) btnActualizar.disabled = false;
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            container = document.getElementById('pagos-container');
+            estado = document.getElementById('estado');
+            alertaGeneral = document.getElementById('alerta-general');
+            
+            btnActualizar = document.getElementById('btn-actualizar'); 
+
+            if (btnActualizar) {
+                btnActualizar.addEventListener('click', cargarDatos);
+            }
+
+            cargarDatos();
+        });
+    </script>
+{% endblock %}

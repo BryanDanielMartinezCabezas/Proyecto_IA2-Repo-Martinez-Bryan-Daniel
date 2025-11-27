@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - Parqueaton{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('admin.admin_reportes') }}"><b>Parqueaton (Admin)</b></a>
+        
+        <a href="{{ url_for('admin.admin_reportes') }}">Reportes</a>
+        <a href="{{ url_for('admin.admin_generar_qr_form') }}">Generar QR</a>
+        <a href="{{ url_for('public.servir_index_html', token=config.MASTER_TOKEN) }}" target="_blank">Ver Zona de Usuarios</a>
+    </nav>
+
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

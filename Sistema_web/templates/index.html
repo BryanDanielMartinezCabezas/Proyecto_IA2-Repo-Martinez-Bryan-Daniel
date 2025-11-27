@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+
+{% block title %}Zona de Corrección - Admin Parking{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>📸 Zona de Corrección de Placas</h1>
+        <button id="btn-actualizar">Actualizar</button>
+    </div>
+    
+    <div id="alerta-general"></div>
+    <div id="fotos-container">
+        </div>
+    <p id="estado">Haz clic en "Actualizar" para ver los vehículos.</p>
+{% endblock %}
+
+
+{% block scripts %}
+    <script>
+        // ESTE SCRIPT ES SOLO PARA LA PÁGINA DE CORRECCIÓN
+        
+        let container;
+        let estado;
+        let alertaGeneral;
+        let btnActualizar;
+
+        // --- Función de Asignar/Editar ---
+        async function asignarPlaca(idVehiculo) {
+            const inputPlaca = document.getElementById(`placa-input-${idVehiculo}`).value;
+            if (!inputPlaca) {
+                mostrarAlerta("Error: El campo de placa no puede estar vacío.", "error");
+                return;
+            }
+            try {
+                const response = await fetch('/api/fotos/asignar-placa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_vehiculo: idVehiculo,
+                        placa_texto: inputPlaca 
+                    })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    mostrarAlerta(`✓ Éxito: ID ${idVehiculo} actualizado a ${inputPlaca}`, "exito");
+                    await cargarDatos(); 
+                } else {
+                    mostrarAlerta(`Error: ${data.error}`, "error");
+                }
+            } catch (error) {
+                mostrarAlerta(`Error de conexión: ${error.message}`, "error");
+            }
+        }
+
+        // --- Función de Alerta ---
+        function mostrarAlerta(mensaje, tipo = "exito") {
+            if (!alertaGeneral) return;
+            alertaGeneral.textContent = mensaje;
+            alertaGeneral.style.color = (tipo === "error") ? "red" : "green";
+            setTimeout(() => { alertaGeneral.textContent = ''; }, 4000);
+        }
+
+        // --- Función de Cargar Datos ---
+        async function cargarDatos() {
+            if (estado) estado.textContent = "Actualizando...";
+            if (btnActualizar) btnActualizar.disabled = true;
+            
+            try {
+                // ¡API CORRECTA!
+                const response = await fetch('/api/fotos-para-revision');
+                if (!response.ok) throw new Error('Error de red');
+                
+                const tareas = await response.json(); 
+
+                if (!container) return; 
+
+                if (tareas.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#777; font-size: 18px;">No hay vehículos para corrección.</p>';
+                } else {
+                    container.innerHTML = ''; 
+                    
+                    for (const task of tareas) {
+                        const card = document.createElement('div');
+                        card.className = 'foto-card';
+                        
+                        const status = task.status; // 'pendiente' o 'estacionado'
+                        const placa = task.placa_texto;
+                        
+                        // =================================
+                        // ¡¡AQUÍ ESTÁ EL ARREGLO 1!!
+                        // (Añadí esta línea que faltaba)
+                        const esPendiente = (status === "pendiente");
+                        // =================================
+
+                        let estadoColor = '#007bff'; // Azul (Estacionado)
+                        let estadoTexto = `✓ Estacionado (${placa})`;
+                        
+                        if (esPendiente) {
+                            estadoColor = '#dc3545'; // Rojo
+                            estadoTexto = '⚠️ NECESITA REVISIÓN';
+                        }
+                        
+                        const valorInput = ''; 
+                        const placeholderInput = esPendiente ? 'PLACA NO DETECTADA' : placa;
+
+                        // Solo mostramos el formulario de corrección
+                        const formHtml = `
+                            <div class="asignar-form">
+                                <label for="placa-input-${task.id}">Corrige la placa (si es necesario):</label>
+                                <input type="text" id="placa-input-${task.id}" 
+                                       value="" 
+                                       placeholder="${placeholderInput}" 
+                                       maxlength="7">
+                                <button onclick="asignarPlaca('${task.id}')">Guardar Corrección</button>
+                            </div>
+                        `;
+                        
+                        card.innerHTML = `
+                            <div class="foto-img">
+                                <img src="/uploads/${task.foto}" alt="Foto ${task.foto}">
+                            </div>
+                            <div class="foto-info"> 
+                                <h2>ID ASOCIADO: ${task.id}</h2>
+                                <p>Foto: ${task.foto}</p>
+                                <p>Hora Entrada: ${new Date(task.hora_entrada).toLocaleString()}</p>
+                                <p style="font-weight: bold; color: ${estadoColor}; font-size: 1.1em;">
+                                    Estado: ${estadoTexto}
+                                </p>
+                                ${formHtml}
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    }
+                }
+                
+                if (estado) estado.textContent = `Vehículos para corregir: ${tareas.length} | Última act: ${new Date().toLocaleTimeString()}`;
+
+            } catch (error) {
+                console.error("Error cargando tareas:", error); 
+                if (estado) estado.textContent = "Error al procesar los datos."; // Mensaje de error correcto
+            } finally {
+                if (btnActualizar) btnActualizar.disabled = false;
+            }
+        }
+
+        // --- Inicializador ---
+        document.addEventListener('DOMContentLoaded', () => {
+            container = document.getElementById('fotos-container');
+            estado = document.getElementById('estado');
+            alertaGeneral = document.getElementById('alerta-general');
+            
+            // ¡ARREGLO DEL BUG DEL BOTÓN!
+            btnActualizar = document.getElementById('btn-actualizar'); 
+
+            if (btnActualizar) {
+                btnActualizar.addEventListener('click', cargarDatos);
+            } else {
+                console.error("¡No se encontró el botón de actualizar!");
+            }
+
+            cargarDatos();
+        });
+    </script>
+{% endblock %}

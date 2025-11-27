@@ -1,0 +1,93 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Reportes - Parqueaton{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>Reporte de Pagos (Sesión Actual)</h1>
+        <button onclick="window.print()">Imprimir Reporte</button>
+    </div>
+
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+        }
+        .stat-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .stat-card h2 { margin: 0 0 10px 0; color: #555; font-size: 1.2em; }
+        .stat-card p { margin: 0; font-size: 3.5em; font-weight: 600; color: #007bff; }
+        .stat-card p.verde { color: #28a745; }
+        .report-table {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .report-table th, .report-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .report-table th { background-color: #f4f6f8; font-weight: 600; }
+        .report-table tr:last-child td { border-bottom: none; }
+        .report-table tr:hover { background-color: #f9f9f9; }
+    </style>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h2>Ingresos (Bs.)</h2>
+            <p class="verde">{{ "%.2f"|format(total_dinero_hoy) }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h2>Vehículos Cobrados</h2>
+            <p>{{ total_autos_hoy }}</p>
+        </div>
+    </div>
+    
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>Placa</th>
+                <th>Hora Entrada</th>
+                <th>Hora Pago</th>
+                <th>Minutos</th>
+                <th>Costo (Bs.)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if reporte_hoy %}
+                {% for auto in reporte_hoy %}
+                <tr>
+                    <td>{{ auto.placa_texto }}</td>
+                    <td>{{ auto.hora_entrada.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ auto.hora_pago.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ auto.tiempo_total_minutos }}</td>
+                    <td>{{ "%.2f"|format(auto.costo_total) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 20px; color: #777;">
+                    Aún no se han registrado pagos en esta sesión.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+{% endblock %}

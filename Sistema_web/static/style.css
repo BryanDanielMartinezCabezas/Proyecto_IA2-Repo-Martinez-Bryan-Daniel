@@ -1,0 +1,153 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    /* ¡CAMBIO! Eliminamos el padding de 20px de aquí para que el menú ocupe todo el ancho */
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: #333;
+    margin: 0;
+}
+
+#btn-actualizar {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    background: #007bff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#btn-actualizar:hover {
+    background: #0056b3;
+}
+
+#fotos-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.foto-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* 50% foto, 50% formulario */
+    gap: 20px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.foto-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    border: 1px solid #eee;
+}
+
+.foto-info h2 {
+    font-size: 24px;
+    color: #1f2937;
+    margin: 0 0 10px 0;
+    color: #007bff;
+    /* ¡Azul para destacar el ID! */
+}
+
+.foto-info p {
+    font-size: 14px;
+    color: #555;
+    margin: 0 0 15px 0;
+}
+
+.asignar-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.asignar-form label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.asignar-form input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 20px;
+    /* ¡Más grande! */
+    text-transform: uppercase;
+}
+
+.asignar-form button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #28a745;
+    /* Verde */
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.asignar-form button:hover {
+    background: #218838;
+}
+
+#estado {
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    margin-top: 10px;
+}
+
+#alerta-general {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+/* ==================================== */
+/* ¡NUEVO! ESTILOS MOVIDOS DESDE LAYOUT.HTML */
+/* ==================================== */
+
+/* Estilos básicos para el nuevo menú */
+.navbar {
+    display: flex;
+    background-color: #333;
+    padding: 14px;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+}
+
+.navbar a:hover {
+    background-color: #575757;
+    border-radius: 4px;
+}
+
+/* El padding de 20px que quitamos del body, lo ponemos aquí */
+/* Así, el contenido tiene márgenes, pero el menú no. */
+.content-wrapper {
+    padding: 20px;
+}

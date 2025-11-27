@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Denegado</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        /* Estilos propios de esta página */
+        body { background-color: #f0f2f5; }
+        .error-container {
+            text-align: center; 
+            padding: 40px;
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#"><b>Admin Parking</b></a>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="error-container">
+            <h1 style="color: #dc3545;">🔒 Acceso Denegado</h1>
+            <p style="font-size: 1.2em;">Necesitas un QR o un enlace de acceso válido para ver esta página.</p>
+            <p>Por favor, escanea el QR en el local o contacta al administrador para un enlace temporal.</p>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Generar QR - Parqueaton{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h1>🔑 Generar QR de Acceso Temporal</h1>
+    </div>
+
+    <div class="foto-card" style="max-width: 900px; margin: 0 auto;">
+        <div class="foto-info">
+            <h2>Acceso Temporal (Usuarios)</h2>
+            <p>Crea un QR para que un usuario pueda acceder a las zonas públicas (Revisión, Pagos, Dashboard) por un tiempo limitado.</p>
+            
+            <form action="{{ url_for('admin.admin_procesar_qr') }}" method="POST" class="asignar-form" target="_blank">
+                <label for="duracion_horas">Duración del acceso (en HORAS):</label>
+                <input type="number" id="duracion_horas" name="duracion_horas" value="5" min="1" style="font-size: 16px;">
+                <button type="submit">Generar QR para Imprimir</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
